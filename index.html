@@ -165,13 +165,48 @@
     box-shadow: 0 2px 8px rgba(59, 91, 253, 0.35);
   }
 
+  .field-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 6px;
+  }
+
   .field-label {
     font-size: 0.8rem;
     color: var(--muted);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    margin: 18px 0 6px;
+  }
+
+  .clear-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 6px;
+    transition: opacity 0.15s ease, background 0.15s ease;
+  }
+
+  .clear-btn:hover {
+    background: var(--pill-bg);
+  }
+
+  .clear-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .clear-btn:disabled {
+    color: var(--muted);
+    opacity: 0.5;
+    cursor: default;
+    background: transparent;
   }
 
   .value-input {
@@ -290,7 +325,10 @@
       <button type="button" class="pill-btn" data-mode="buttons">Keypad</button>
     </div>
 
-    <div class="field-label" id="inputLabel">Kilometers</div>
+    <div class="field-row">
+      <div class="field-label" id="inputLabel">Kilometers</div>
+      <button type="button" class="clear-btn" id="clearBtn">Clear</button>
+    </div>
     <input
       type="text"
       inputmode="decimal"
@@ -346,6 +384,7 @@
     var modeToggle = document.getElementById('modeToggle');
     var themeToggle = document.getElementById('themeToggle');
     var themeIcon = document.getElementById('themeIcon');
+    var clearBtn = document.getElementById('clearBtn');
 
     function sanitizeNumeric(v) {
       v = v.replace(/[^0-9.]/g, '');
@@ -457,12 +496,17 @@
       });
     }
 
+    function updateClearBtnState() {
+      clearBtn.disabled = state.value === '';
+    }
+
     function setValue(newValue) {
       if (newValue.length > MAX_LEN) {
         newValue = newValue.slice(0, MAX_LEN);
       }
       state.value = newValue;
       valueInput.value = newValue;
+      updateClearBtnState();
       convertAndRender();
     }
 
@@ -476,7 +520,13 @@
 
       state.value = v;
       valueInput.value = v;
+      updateClearBtnState();
       convertAndRender();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      setValue('');
+      valueInput.focus();
     });
 
     // --- Direction toggle ---
@@ -563,6 +613,7 @@
     // Init
     initTheme();
     updateLabels();
+    updateClearBtnState();
     convertAndRender();
 
     if (window.matchMedia) {
